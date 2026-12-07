@@ -56,7 +56,8 @@ Always state the detected format and its evidence (the inventory prints both).
 - Uses the raw speed samples (Ion: `NI_DriveSpeed` at 10 ms; ROS/JSON: odometry `twist.linear.x`, or speed derived from pose,
   capped at 100 Hz). The digest states the resolution.
 - Braking start = the last sample still at cruise speed (5-sample median, so noise spikes are ignored). Standstill = the first sample
-  at or below the standstill threshold, held for at least 0.2 s (shorter = a direction change, not a stop).
+  at or below the standstill threshold. Passing through zero into the other direction is a direction change, not a stop;
+  a standstill shorter than 0.2 s that continues in the same direction is a stop marked *momentary*.
 - Class: *safety stop* (E-stop / safety / error trigger within 1 s before braking), *planned* (order step, trajectory end,
   distance-to-stop ≈ 0, or the command ramped down first), *safety stop (protective field)*, *imposed* (command still high
   while slowing), *unexplained* (Ion) or *stopped (no cause recorded)* (generic formats, which rarely log intent).

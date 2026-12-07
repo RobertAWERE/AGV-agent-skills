@@ -147,6 +147,8 @@ def main():
                 continue
             print(f"{i}. {s['class']}: braking {s['t_brake']} from {s['speed_mm_s']} mm/s → standstill {s['t_standstill']}; "
                   f"{s['braking_s']} s, {s['distance_mm']} mm, decel mean {s.get('mean_decel_m_s2')} / peak {s.get('peak_decel_m_s2')} m/s²")
+            if s.get("note"):
+                print(f"   {s['note']}")
             if s.get("first_trigger"):
                 print(f"   first trigger: {s['first_trigger']}; trigger→braking {s['trigger_to_braking_ms']} ms; "
                       f"trigger→standstill {s['trigger_to_standstill_ms']} ms (±{res} ms)")

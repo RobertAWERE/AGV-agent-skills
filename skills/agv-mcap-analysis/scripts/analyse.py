@@ -140,8 +140,10 @@ def tester_summary(f: dict, clk) -> list[str]:
         L.append(f"| Driving | {len(segs)} segments, {sum(s['distance_mm'] for s in segs) / 1000:.2f} m, peak {max(s['peak_mm_s'] for s in segs)} mm/s |")
     stops = [s for s in f.get("stops", []) if s.get("t_brake")]
     if stops or f.get("stops"):
-        c = Counter(s["class"] for s in f.get("stops", []))
-        L.append(f"| Stops | {len(stops)} stops: " + ", ".join(f"{n} {k}" for k, n in c.items()) + " |")
+        c = Counter(s["class"] for s in stops)
+        moving = any(not s.get("t_brake") for s in f.get("stops", []))
+        L.append(f"| Stops | {len(stops)} stops: " + ", ".join(f"{n} {k}" for k, n in c.items())
+                 + ("; still moving when the recording ends" if moving else "") + " |")
     saf = f.get("safety", {})
     fl = " ".join(x["what"] for x in f.get("flags", []))
     estop = "**YES**" if "emergency stop button pressed" in fl else "no"
@@ -184,7 +186,11 @@ def stop_statistics(stops: list[dict]) -> list[str]:
 
     def mmm(vals):
         vals = [v for v in vals if v is not None]
-        return f"{min(vals)} / {median(vals)} / {max(vals)}" if vals else "–"
+        if not vals:
+            return "–"
+        med = median(vals)
+        med = round(med, 3) if isinstance(med, float) else med
+        return f"{min(vals)} / {med:g} / {max(vals)}"
     L = ["\n## Stop statistics (min / median / max)\n",
          "| class | n | speed at braking mm/s | braking s | distance mm | peak decel m/s² | trigger→standstill ms |",
          "|---|---|---|---|---|---|---|"]
@@ -209,7 +215,8 @@ def stops_table(f: dict, clk, max_rows: int = 60) -> list[str]:
         if not s.get("t_brake"):
             L.append(f"| {i} | – | – | {s['class']} | {s.get('speed_mm_s')} | | | | | | | |")
             continue
-        L.append(f"| {i} | {clk.wall(s['t_brake'])} | {clk.wall(s['t_standstill'])} | {s['class']} | {s['speed_mm_s']} | {s['braking_s']} | "
+        cls = s["class"] + (" (momentary)" if s.get("note") else "")
+        L.append(f"| {i} | {clk.wall(s['t_brake'])} | {clk.wall(s['t_standstill'])} | {cls} | {s['speed_mm_s']} | {s['braking_s']} | "
                  f"{s['distance_mm']} | {s.get('mean_decel_m_s2')} / {s.get('peak_decel_m_s2')} | {s.get('first_trigger', '–')} | "
                  f"{s.get('trigger_to_braking_ms', '–')} | {s.get('trigger_to_standstill_ms', '–')} | {s.get('commanded_vs_actual_mm_s', '–')} |")
     if len(shown) < len(st):
@@ -219,7 +226,8 @@ def stops_table(f: dict, clk, max_rows: int = 60) -> list[str]:
     for i, s in enumerate(st, 1):
         if s not in shown:
             continue
-        bits = [f"{clk.wall(t['t'])} {t['kind']}: {t['text']}" for t in s.get("triggers", [])]
+        bits = [s["note"]] if s.get("note") else []
+        bits += [f"{clk.wall(t['t'])} {t['kind']}: {t['text']}" for t in s.get("triggers", [])]
         bits += [f"{clk.wall(p['t'])} planned: {p['text']}" for p in s.get("planned_markers", [])]
         if bits:
             L.append(f"- Stop {i} context: " + "; ".join(bits[:8]))

@@ -48,9 +48,12 @@ def find_stops(t: list[int], v: list[float], th: dict, triggers: list[dict] | No
             while j + 1 < n and _abs(v[j + 1]) <= standstill:
                 j += 1
             held = (t[j + 1] - t[i]) / 1e9 if j + 1 < n else float("inf")
+            note = None
             if held < 0.2 and j + 1 < n:
-                i = j + 1
-                continue
+                if (v[j + 1] or 0) * (v[i - 1] or 0) < 0:  # passes through zero into the other direction
+                    i = j + 1
+                    continue
+                note = f"momentary standstill: moving again in the same direction after {held * 1000:.0f} ms"
             # walk back to braking start: the last point where |v| stopped rising
             k = i - 1
             t_limit = t[i] - int(10e9)
@@ -99,6 +102,8 @@ def find_stops(t: list[int], v: list[float], th: dict, triggers: list[dict] | No
                       "triggers": [{"t": tr["t"], "kind": tr["kind"], "text": tr["text"]} for tr in near][:8],
                       "planned_markers": [{"t": pt, "text": txt} for pt, txt in planned][:3],
                       "resolution_ms": resolution_ms}
+                if note:
+                    st["note"] = note
                 if safety:
                     t_trig = safety[0]["t"]
                     st["first_trigger"] = safety[0]["text"]
