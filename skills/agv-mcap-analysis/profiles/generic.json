@@ -1,0 +1,23 @@
+{
+  "name": "Generic ROS / protobuf / JSON",
+  "notes": "Thresholds for the generic extractor. Units: positions in the recording's own unit (auto-detected), speeds converted to mm/s.",
+  "conventions": {
+    "negative_speed": "reverse (negative linear.x)",
+    "positive_speed": "forward (positive linear.x)",
+    "pose_unit": "auto"
+  },
+  "thresholds": {
+    "moving_mm_s": 15,
+    "standstill_mm_s": 10,
+    "stop_min_speed_mm_s": 20,
+    "trigger_lookback_s": 1.0,
+    "planned_marker_window_s": 1.5,
+    "max_plausible_speed_mm_s": 5000,
+    "sample_rate_cap_hz": 100
+  },
+  "safety_triggers": {
+    "signal_regex": "e_?stop|emergency|fault|error|collision|protective_?stop|safety_?stop|bumper",
+    "brake_regex": "brake",
+    "field_regex": "protective_?field|safety_?field|field_?infring"
+  }
+}

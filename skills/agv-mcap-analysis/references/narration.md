@@ -9,6 +9,11 @@
 - Observed vs inferred: state what the data shows, then mark any interpretation ("probably", "consistent with", "[verify]").
 - Don't name causes the data cannot support. Don't call normal behaviour a fault (see the benign list in `ion-csvtomcap.md`).
 - Close with what the window cannot show.
+- Stops: name the class in words ("a planned stop at the end of the approach", "a safety stop: the E-stop was pressed at
+  10:00:10.000 and the truck stood still 360 ms later, after 140 mm"). Always give the timing resolution with stop timings
+  ("±10 ms"). For *imposed* stops, say the software was still asking for speed while the truck slowed.
+- Data quality: if the digest lists problems (corrupt messages, truncation, clock or unit guesses, failed sections),
+  mention the ones that affect the story, and say what can't be concluded because of them.
 
 ## Chat template
 
@@ -21,6 +26,9 @@ lift/reach with from→to, scan results, safety-field switching and muting, in t
 
 ... one paragraph per phase (typical phases: preparing, approach, entering/lift, leaving, return/drop, put-down,
 waiting/leaving; for generic formats: idle, drive legs, stops, lift moves, faults) ...
+
+**Stops.** <only if there are safety, imposed or unexplained stops, or the user asked: per stop the trigger, braking time,
+distance, deceleration, planned or forced, ± resolution>
 
 **Health during the window.** <battery, temperatures, localisation quality and corrections, Wi-Fi, watchdogs, E-stop chain>
 
@@ -63,6 +71,22 @@ waiting/leaving; for generic formats: idle, drive legs, stops, lift moves, fault
 
 <contents of appendix.md: the per-second timeline table>
 ```
+
+## Test verdict template
+
+Use this when the user gives a test case or an expected behaviour. One row per expectation.
+
+| # | Expected | Observed | Evidence | Verdict |
+|---|---|---|---|---|
+| 1 | Stop reaction to E-stop starts within 40 ms | Braking began 0 ms after the E-stop input (±20 ms) | Stop 1: DI_OBR1_EmerStopPshd 0→1 at 13:00:10.000, braking start 13:00:10.000 | INCONCLUSIVE: the resolution (±20 ms) is too coarse to prove < 40 ms with margin |
+| 2 | Standstill within 0.5 s | 0.36 s | Stop 1: standstill 13:00:10.360 | PASS |
+| 3 | Stopping distance < 300 mm from 800 mm/s | 140 mm | Stop 1 | PASS |
+
+Rules:
+- **PASS** only when the observed value meets the limit **including** the resolution (observed + resolution ≤ limit).
+- **FAIL** when the observed value misses the limit even after allowing for the resolution.
+- **INCONCLUSIVE** when the recording lacks the signal, the event is outside the window, or the resolution is too coarse.
+- Quote the evidence: time, signal and value. Name the stop number from the digest.
 
 ## Worked example (Ion reach truck, identifiers redacted)
 

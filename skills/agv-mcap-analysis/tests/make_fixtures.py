@@ -215,6 +215,30 @@ def unsupported(path):
         w.finish()
 
 
+def _json(path, gen):
+    with open(path, "wb") as f:
+        w = Writer(f)
+        w.start(profile="", library="fixture")
+        s = w.register_schema("Pose", "jsonschema", b"{}")
+        c = w.register_channel("/pose", "json", s)
+        for t, d in gen():
+            w.add_message(c, log_time=t, publish_time=t, data=json.dumps(d).encode())
+        w.finish()
+
+
+def stress(out):
+    """Recordings that broke v1: pose in millimetres with a 2 m localisation jump while parked; one shared timestamp."""
+    _json(os.path.join(out, "mm_jump.mcap"),
+          lambda: ((T0 + i * 100_000_000, {"pose": {"position": {"x": 143000 + (2000 if i > 100 else 0), "y": 25900}}}) for i in range(200)))
+    _json(os.path.join(out, "same_ts.mcap"),
+          lambda: ((T0, {"pose": {"position": {"x": i * 0.01, "y": 0}}, "twist": {"twist": {"linear": {"x": 0.5}}}}) for i in range(50)))
+    # a truncated copy of a valid recording
+    src = os.path.join(out, "ros2.mcap")
+    if os.path.exists(src):
+        data = open(src, "rb").read()
+        open(os.path.join(out, "truncated.mcap"), "wb").write(data[: len(data) // 2])
+
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "fixtures"
     os.makedirs(out, exist_ok=True)

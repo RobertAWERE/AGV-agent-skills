@@ -1,5 +1,8 @@
 # Ion Core CSVtoMCAP export: signal reference
 
+Signal names and conventions are set in `profiles/ion-default.json`. For another truck type, copy it and pass
+`--profile` (see `profiles.md`).
+
 Built from a Standard_Reach (reach truck) export: Ion Core 26.4.x, KAB-SAFE 7.9.x, three KAB-SAFE modules.
 Items marked **[verify]** were inferred from how the signals behaved in one recording. They held there but are not
 documented facts, so confirm them on a new vehicle type before relying on them.
@@ -43,7 +46,9 @@ DEBUG (1) carries LADARPOS corrections, PATHPROC EventStop and Carriage info. It
 ## Motion and pose
 | Signal | Meaning |
 |---|---|
-| `NI_DriveSpeed` (mm/s) | Measured drive speed. **[verify]** On the reach truck, **negative = fork side first** (into a location), positive = drive side first |
+| `Drive1.Velocity.Generator velocity [mm/s]` | **Commanded** speed (setpoint). In a planned stop it ramps down about 100 ms before the actual speed. If it stays high while the actual speed drops, the stop was imposed (safety system, brake, obstacle). |
+| `PathProc.Metrics.Distance to stop [mm]` | Distance to the path planner's next stop point. Near 0 at standstill = planned stop. |
+| `NI_DriveSpeed` (mm/s) | Measured drive speed, sampled every 10 ms (the stop analysis uses every sample). **[verify]** On the reach truck, **negative = fork side first** (into a location), positive = drive side first |
 | `PosFus.Position.Position x/y/phi` | Fused pose in site coordinates (mm, deg) |
 | `PathProc.Metrics.Distance to do [mm]` | Remaining distance on the current trajectory. A jump up means a new segment was received |
 | `PathProc.Metrics.Trajectory done` | 1 when the current trajectory is finished |

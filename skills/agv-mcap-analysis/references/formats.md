@@ -52,7 +52,19 @@ Always state the detected format and its evidence (the inventory prints both).
 ### unsupported
 - Report the inventory (topics, rates, schemas) and say which decoder is missing. Do not guess the payload contents.
 
+## Stop analysis (all formats with a speed signal)
+- Uses the raw speed samples (Ion: `NI_DriveSpeed` at 10 ms; ROS/JSON: odometry `twist.linear.x`, or speed derived from pose,
+  capped at 100 Hz). The digest states the resolution.
+- Braking start = the last sample still at cruise speed (5-sample median, so noise spikes are ignored). Standstill = the first sample
+  at or below the standstill threshold, held for at least 0.2 s (shorter = a direction change, not a stop).
+- Class: *safety stop* (E-stop / safety / error trigger within 1 s before braking), *planned* (order step, trajectory end,
+  distance-to-stop ≈ 0, or the command ramped down first), *safety stop (protective field)*, *imposed* (command still high
+  while slowing), *unexplained* (Ion) or *stopped (no cause recorded)* (generic formats, which rarely log intent).
+
 ## Generic checks (all decodable formats)
+- **Units** (JSON/ROS): pose coordinates beyond 5 km are assumed to be millimetres, and the digest's *Units note* says which unit was used.
+- **Localisation jumps**: pose steps faster than 5 m/s are ignored as motion and listed under Data quality.
+- **Decode accounting**: messages that failed to decode, or had no decoder, are counted per topic under Data quality.
 - **Topic dropouts**: a gap larger than 5 × the median period (and > 1 s) is flagged (`topic_gaps.csv`).
 - **Fault booleans**: any boolean whose topic or field name matches `estop|emergency|fault|error|collision|protective_stop|bumper`
   and becomes true.

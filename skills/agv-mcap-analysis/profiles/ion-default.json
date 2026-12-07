@@ -1,0 +1,90 @@
+{
+  "name": "Ion Core reach truck (default)",
+  "notes": "Signal names and conventions observed on a Standard_Reach truck. Copy this file, edit it for another truck type, and pass it with --profile.",
+  "signals": {
+    "speed": [
+      "NI_DriveSpeed"
+    ],
+    "cmd_speed": [
+      "Drive1.Velocity.Generator velocity [mm/s]"
+    ],
+    "x": [
+      "PosFus.Position.Position x [mm]"
+    ],
+    "y": [
+      "PosFus.Position.Position y [mm]"
+    ],
+    "phi": [
+      "PosFus.Position.Position phi [deg]"
+    ],
+    "lift": [
+      "Lift1.Position.Actual position [mm]",
+      "NI_LiftEnc"
+    ],
+    "reach": [
+      "NI_ReachEnc"
+    ],
+    "steer": [
+      "NI_SteerAngle"
+    ],
+    "field": [
+      "NI_SAFE_FIELD_ID"
+    ],
+    "todo": [
+      "PathProc.Metrics.Distance to do [mm]"
+    ],
+    "dist_to_stop": [
+      "PathProc.Metrics.Distance to stop [mm]"
+    ],
+    "battery": [
+      "NI_BATTERY_CORE",
+      "NI_OBR3_Battery"
+    ],
+    "loc_quality": [
+      "LadarPosRD.Position.Quality [bool]"
+    ],
+    "loc_beacons": [
+      "LadarPosRD.Position.Used Beacons [bool]"
+    ],
+    "loaded": [
+      "DO_X90_Loaded"
+    ],
+    "estop_ok": [
+      "DI_SAF_ESTOP_OK"
+    ],
+    "estop_pushed": [
+      "DI_OBR1_EmerStopPshd"
+    ],
+    "drive_brake": [
+      "DO_OBR1_DriveBrake"
+    ]
+  },
+  "conventions": {
+    "negative_speed": "fork side first [verify]",
+    "positive_speed": "drive side first [verify]",
+    "reach_retracted_mm": 424,
+    "reach_extended_mm": 0,
+    "reach_note": "reach encoder ~424 mm = retracted (in), ~0 mm = extended (out) [verify]",
+    "brake_note": "DO_OBR1_DriveBrake 1 = brake applied [verify]"
+  },
+  "thresholds": {
+    "moving_mm_s": 15,
+    "standstill_mm_s": 10,
+    "stop_min_speed_mm_s": 20,
+    "trigger_lookback_s": 1.0,
+    "planned_todo_mm": 60,
+    "planned_marker_window_s": 1.5,
+    "planned_dist_to_stop_mm": 60,
+    "imposed_margin_mm_s": 30
+  },
+  "safety_triggers": {
+    "description": "Boolean I/O whose change shortly before a stop is reported as its trigger (regex on the signal name). brake = brake outputs/feedback (context only); field = protective-field outputs (often muted near racks, so a planned stop wins over them); signal = hard safety triggers.",
+    "signal_regex": "EmerStop|ESTOP_OK|BRAKE_ERROR|COLLISION|ProcessError|DeviceErr|ContamErr|SAF_.*STOP",
+    "field_regex": "SafeField1|PLS_.*_STOP|PLS_.*STOP|_STOP\\b",
+    "brake_regex": "DriveBrake|BrakeActive"
+  },
+  "full_rate_signals": [
+    "speed",
+    "cmd_speed"
+  ]
+}
