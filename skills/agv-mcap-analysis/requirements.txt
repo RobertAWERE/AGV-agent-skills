@@ -1,0 +1,4 @@
+mcap>=1.2
+mcap-ros1-support>=0.7
+mcap-ros2-support>=0.5
+mcap-protobuf-support>=0.5

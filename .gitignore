@@ -1,0 +1,6 @@
+*.mcap
+mcap_analysis/
+*_report.md
+__pycache__/
+*.pyc
+.venv/
